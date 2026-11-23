@@ -79,7 +79,7 @@ template <typename C> void SingleEntryRead::addConnection(C &c)
     // send the entry configuration in the first message
     std::stringstream buf;
 
-    master->codeEntryInfo(buf, "", 0, datatype, r_token.getEntryId());
+    master->codeEntryInfo(buf, "", 0, datatype, r_token.getEntryId(), r_token.getEntryLabel());
 
     sendOne(buf.str(), "WriterReader info", c);
   }
@@ -129,7 +129,7 @@ void SingleEntryRead::tokenValid(const TimeSpec &ts)
     // send the entry configuration in the first message
     std::stringstream buf;
 
-    master->codeEntryInfo(buf, "", 0, datatype, r_token.getEntryId());
+    master->codeEntryInfo(buf, "", 0, datatype, r_token.getEntryId(), r_token.getEntryLabel());
     DEB("read entry, token valid " << buf.str());
 
     sendAll(buf.str(), "WriterReader info");
@@ -193,7 +193,7 @@ void SingleEntryFollow::tokenValid(const TimeSpec &ts)
     do_calc.switchOn(ts);
     std::stringstream buf;
 
-    master->codeEntryInfo(buf, "", 0, datatype, r_token.getEntryId());
+    master->codeEntryInfo(buf, "", 0, datatype, r_token.getEntryId(), r_token.getEntryLabel());
     DEB("follow entry, token valid " << buf.str());
 
     sendAll(buf.str(), "WriterReader info");
@@ -205,7 +205,7 @@ template <typename C> void SingleEntryFollow::addConnection(C &c)
 {
   if (!inactive) {
     std::stringstream buf;
-    master->codeEntryInfo(buf, "", 0, datatype, r_token.getEntryId());
+    master->codeEntryInfo(buf, "", 0, datatype, r_token.getEntryId(), r_token.getEntryLabel());
     sendOne(buf.str(), "Read targeted info", c);
   }
   this->ConnectionList::addConnection(c);
@@ -406,7 +406,7 @@ void ChannelMonitor::entryAdded(const ChannelEntryInfo &info)
 
   // let the server code entry type information
   std::stringstream buffer;
-  master->codeEntryInfo(buffer, "", entry_end, info.data_class, info.entry_id);
+  master->codeEntryInfo(buffer, "", entry_end, info.data_class, info.entry_id, info.entry_label);
   sendAll(buffer.str(), "entry addition");
 }
 
@@ -899,7 +899,7 @@ void WriteReadEntry::tokenValid(const TimeSpec &ts)
 
     std::stringstream buf;
     master->codeEntryInfo(buf, w_dataclass, w_token->getEntryId(), r_dataclass,
-                          r_token->getEntryId());
+                          r_token->getEntryId(), r_token->getEntryLabel());
     DEB("Write read entry, tokens valid " << buf.str());
 
     // both tokens valid now, return information on entries

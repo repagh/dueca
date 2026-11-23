@@ -83,15 +83,15 @@ struct msgpackpacker
     */
   inline void StartObject(size_t n) { writer.pack_map(n); }
 
-  /** Complete a structure. 
-  
+  /** Complete a structure.
+
       Does nothing, for compatibility with JSON packing.
    */
   inline void EndObject() {}
 
   /** Write a structure key, as a string.
-  
-      @param k  Key value  
+
+      @param k  Key value
    */
   inline void Key(const char *k)
   {
@@ -100,13 +100,13 @@ struct msgpackpacker
   }
 
   /** Start an array
-  
+
       @param n   Number of members
    */
   inline void StartArray(size_t n) { writer.pack_array(n); }
 
-  /** Complete an array. 
-  
+  /** Complete an array.
+
       Does nothing, for compatibility with JSON packing.
    */
   inline void EndArray() {}
@@ -114,7 +114,8 @@ struct msgpackpacker
   inline void String(const char *s)
   {
     writer.pack_str(strlen(s));
-    writer.pack_str_body(s, strlen(s));
+    if (strlen(s))
+      writer.pack_str_body(s, strlen(s));
   }
 
   inline void String(const std::string &s)

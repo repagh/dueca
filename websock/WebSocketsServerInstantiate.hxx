@@ -54,14 +54,16 @@
 
 #if DEBPRINTLEVEL >= 0
 #define PINGPONG(A)                                                            \
-  A.on_ping = [](std::shared_ptr<typename S::Connection> connection) {       \
-    DEB("Ping received on " #A " link");                                      \
+  A.on_ping = [](std::shared_ptr<typename S::Connection> connection) {         \
+    DEB("Ping received on " #A " link");                                       \
   };                                                                           \
-  A.on_ping = [](std::shared_ptr<typename S::Connection> connection) {       \
-    DEB("Pong received on " #A " link");                                      \
+  A.on_ping = [](std::shared_ptr<typename S::Connection> connection) {         \
+    DEB("Pong received on " #A " link");                                       \
   };
 #else
-#define PINGPONG(A) {}
+#define PINGPONG(A)                                                            \
+  {                                                                            \
+  }
 #endif
 
 namespace dueca {
@@ -129,7 +131,8 @@ template <typename S> bool WebSocketsServerBase::_complete_http(S &server)
         // Check if path is within document_root
         if (std::distance(web_root_path.begin(), web_root_path.end()) >
               std::distance(path.begin(), path.end()) ||
-            !std::equal(web_root_path.begin(), web_root_path.end(), path.begin())) {
+            !std::equal(web_root_path.begin(), web_root_path.end(),
+                        path.begin())) {
           throw(std::invalid_argument("path outside root requested"));
         }
 
@@ -140,7 +143,8 @@ template <typename S> bool WebSocketsServerBase::_complete_http(S &server)
 
         SimpleWeb::CaseInsensitiveMultimap header;
         auto ifs = std::make_shared<std::ifstream>();
-        ifs->open(path.string(), std::ifstream::in | std::ios::binary | std::ios::ate);
+        ifs->open(path.string(),
+                  std::ifstream::in | std::ios::binary | std::ios::ate);
 
         if (*ifs) {
           auto length = ifs->tellg();
@@ -206,127 +210,129 @@ bool WebSocketsServer<Encoder, Decoder>::_complete(S &server)
                                       << "Error: " << ec
                                       << ", error message: " << ec.message());
   };
-  configinfo.on_open = [this](std::shared_ptr<typename S::Connection> connection) {
+  configinfo.on_open =
+    [this](std::shared_ptr<typename S::Connection> connection) {
     // Encoder class converts data to binary/ascii
-    std::stringstream buf;
-    Encoder writer(buf);
+      std::stringstream buf;
+      Encoder writer(buf);
       // create a response
       // rapidjson::StringBuffer doc;
       // rapidjson::Writer<rapidjson::StringBuffer> writer(doc);
 
-    writer.StartObject(6);
+      writer.StartObject(6);
 
-    writer.Key("current");
-    writer.StartArray(readsingles.size());
-    for (const auto &sr : readsingles) {
-      writer.StartObject(4);
-      writer.Key("endpoint");
-      writer.String(sr.first.name.c_str());
-      writer.Key("dataclass");
-      writer.String(sr.second->datatype.c_str());
-      writer.Key("typeinfo");
-      codeTypeInfo(writer, sr.second->datatype);
-      writer.Key("entry");
-      writer.Int(sr.first.id);
-      writer.EndObject();
-    }
-    writer.EndArray();
-
-    writer.Key("read");
-    writer.StartArray(followers.size());
-    for (const auto &fr : followers) {
-      writer.StartObject(4);
-      writer.Key("endpoint");
-      writer.String(fr.first.name.c_str());
-      writer.Key("dataclass");
-      writer.String(fr.second->datatype.c_str());
-      writer.Key("typeinfo");
-      codeTypeInfo(writer, fr.second->datatype);
-      writer.Key("entry");
-      writer.Int(fr.first.id);
-      writer.EndObject();
-    }
-    writer.EndArray();
-
-    writer.Key("info");
-    writer.StartArray(monitors.size());
-    for (const auto &mn : monitors) {
-      writer.StartObject(1);
-      writer.Key("endpoint");
-      writer.String(mn.first.c_str());
-      writer.EndObject();
-    }
-    writer.EndArray();
-
-    writer.Key("write");
-    writer.StartArray(writersetup.size());
-    for (const auto &wr : writersetup) {
-      writer.StartObject(1 + (wr.second->dataclass.size() > 0 ? 2 : 0));
-      writer.Key("endpoint");
-      writer.String(wr.first.c_str());
-      if (wr.second->dataclass.size()) {
+      writer.Key("current");
+      writer.StartArray(readsingles.size());
+      for (const auto &sr : readsingles) {
+        writer.StartObject(4);
+        writer.Key("endpoint");
+        writer.String(sr.first.name.c_str());
         writer.Key("dataclass");
-        writer.String(wr.second->dataclass.c_str());
+        writer.String(sr.second->datatype.c_str());
         writer.Key("typeinfo");
-        codeTypeInfo(writer, wr.second->dataclass);
+        codeTypeInfo(writer, sr.second->datatype);
+        writer.Key("entry");
+        writer.Int(sr.first.id);
+        writer.EndObject();
       }
+      writer.EndArray();
+
+      writer.Key("read");
+      writer.StartArray(followers.size());
+      for (const auto &fr : followers) {
+        writer.StartObject(4);
+        writer.Key("endpoint");
+        writer.String(fr.first.name.c_str());
+        writer.Key("dataclass");
+        writer.String(fr.second->datatype.c_str());
+        writer.Key("typeinfo");
+        codeTypeInfo(writer, fr.second->datatype);
+        writer.Key("entry");
+        writer.Int(fr.first.id);
+        writer.EndObject();
+      }
+      writer.EndArray();
+
+      writer.Key("info");
+      writer.StartArray(monitors.size());
+      for (const auto &mn : monitors) {
+        writer.StartObject(1);
+        writer.Key("endpoint");
+        writer.String(mn.first.c_str());
+        writer.EndObject();
+      }
+      writer.EndArray();
+
+      writer.Key("write");
+      writer.StartArray(writersetup.size());
+      for (const auto &wr : writersetup) {
+        writer.StartObject(1 + (wr.second->dataclass.size() > 0 ? 2 : 0));
+        writer.Key("endpoint");
+        writer.String(wr.first.c_str());
+        if (wr.second->dataclass.size()) {
+          writer.Key("dataclass");
+          writer.String(wr.second->dataclass.c_str());
+          writer.Key("typeinfo");
+          codeTypeInfo(writer, wr.second->dataclass);
+        }
+        writer.EndObject();
+      }
+      for (const auto &wr : presetwriters) {
+        writer.StartObject(3);
+        writer.Key("endpoint");
+        writer.String(wr.first.c_str());
+        writer.Key("dataclass");
+        writer.String(wr.second->datatype.c_str());
+        writer.Key("typeinfo");
+        codeTypeInfo(writer, wr.second->datatype);
+        writer.EndObject();
+      }
+      writer.EndArray();
+
+      writer.Key("write-and-read");
+      writer.StartArray(writereadsetup.size());
+      for (const auto &wr : writereadsetup) {
+        writer.StartObject(1);
+        writer.Key("endpoint");
+        writer.String(wr.first.c_str());
+        writer.EndObject();
+      }
+      writer.EndArray();
+
+      writer.Key("granule");
+      writer.Double(Ticker::single()->getTimeGranule());
+
       writer.EndObject();
-    }
-    for (const auto &wr : presetwriters) {
-      writer.StartObject(3);
-      writer.Key("endpoint");
-      writer.String(wr.first.c_str());
-      writer.Key("dataclass");
-      writer.String(wr.second->datatype.c_str());
-      writer.Key("typeinfo");
-      codeTypeInfo(writer, wr.second->datatype);
-      writer.EndObject();
-    }
-    writer.EndArray();
+      writer.EndLine();
 
-    writer.Key("write-and-read");
-    writer.StartArray(writereadsetup.size());
-    for (const auto &wr : writereadsetup) {
-      writer.StartObject(1);
-      writer.Key("endpoint");
-      writer.String(wr.first.c_str());
-      writer.EndObject();
-    }
-    writer.EndArray();
-
-    writer.Key("granule");
-    writer.Double(Ticker::single()->getTimeGranule());
-
-    writer.EndObject();
-    writer.EndLine();
-
-    connection->send(
-      buf.str(),
-      [](const SimpleWeb::error_code &ec) {
-        if (ec) {
+      connection->send(
+        buf.str(),
+        [](const SimpleWeb::error_code &ec) {
+          if (ec) {
           /* DUECA websockets.
 
              Unexpected error in sending the configuration
              information. */
-          W_XTR("Error sending message " << ec);
-        }
-      },
-      writer.OpCode());
-    DEB("New connection on ^/configuration");
+            W_XTR("Error sending message " << ec);
+          }
+        },
+        writer.OpCode());
+      DEB("New connection on ^/configuration");
 
       // removed, closing at this point upsets some clients
       // const std::string reason("Configuration data sent");
       // connection->send_close(1000, reason);
-  };
-  configinfo.on_close = [this](std::shared_ptr<typename S::Connection> connection,
-                               int status, const std::string &reason) {
+    };
+  configinfo.on_close =
+    [this](std::shared_ptr<typename S::Connection> connection, int status,
+           const std::string &reason) {
     /* DUECA websockets.
 
        Information on the closing of the connection of a client with
        the configuration URL. */
-    I_XTR("Closing configuration endpoint " << " code: " << status
-                                            << " reason: \"" << reason << '"');
-  };
+      I_XTR("Closing configuration endpoint "
+            << " code: " << status << " reason: \"" << reason << '"');
+    };
 
   PINGPONG(configinfo);
 
@@ -335,8 +341,9 @@ bool WebSocketsServer<Encoder, Decoder>::_complete(S &server)
   // and entry
   auto &current = server.endpoint["^/current/([a-zA-Z0-9_-]+)$"];
 
-  current.on_message = [this](std::shared_ptr<typename S::Connection> connection,
-                              std::shared_ptr<typename S::InMessage> in_message) {
+  current.on_message = [this](
+                         std::shared_ptr<typename S::Connection> connection,
+                         std::shared_ptr<typename S::InMessage> in_message) {
     DEB("Message on connection 0x"
         << std::hex << reinterpret_cast<void *>(connection.get()) << std::dec);
 
@@ -797,8 +804,9 @@ bool WebSocketsServer<Encoder, Decoder>::_complete(S &server)
       connection);
   };
 
-  writer.on_message = [this](std::shared_ptr<typename S::Connection> connection,
-                             std::shared_ptr<typename S::InMessage> in_message) {
+  writer.on_message = [this](
+                        std::shared_ptr<typename S::Connection> connection,
+                        std::shared_ptr<typename S::InMessage> in_message) {
     // find the entry, of type WriteEntry
     auto ww = this->writers.find(reinterpret_cast<void *>(connection.get()));
 
@@ -907,36 +915,37 @@ bool WebSocketsServer<Encoder, Decoder>::_complete(S &server)
           << "Error: " << ec << ", error message: " << ec.message());
   };
 
-  writerreader.on_open = [this](std::shared_ptr<typename S::Connection> connection) {
+  writerreader.on_open =
+    [this](std::shared_ptr<typename S::Connection> connection) {
     // try to find the setup
     // ScopeLock l(this->thelock);
 
     // just accept the connection.
-    std::string key = connection->path_match[1];
+      std::string key = connection->path_match[1];
     /* DUECA websockets.
 
        Information on opening a write and read connection at the given
        endpoint.
     */
-    I_XTR("Opened /write-and-read/" << key);
+      I_XTR("Opened /write-and-read/" << key);
 
     // this must be defined
-    auto ee = this->writereadsetup.find(key);
+      auto ee = this->writereadsetup.find(key);
 
     // check that this URL is available
-    if (ee == this->writereadsetup.end()) {
-      const std::string reason("Resource not available");
-      connection->send_close(1001, reason);
-      return;
-    }
+      if (ee == this->writereadsetup.end()) {
+        const std::string reason("Resource not available");
+        connection->send_close(1001, reason);
+        return;
+      }
 
     // create an initial write-read-entry
-    this->writersreaders[reinterpret_cast<void *>(connection.get())] =
-      boost::intrusive_ptr<WriteReadEntry>(
-        new WriteReadEntry(ee->second, this, read_prio, extended));
-    this->writersreaders[reinterpret_cast<void *>(connection.get())]
-      ->setConnection(connection);
-  };
+      this->writersreaders[reinterpret_cast<void *>(connection.get())] =
+        boost::intrusive_ptr<WriteReadEntry>(
+          new WriteReadEntry(ee->second, this, read_prio, extended));
+      this->writersreaders[reinterpret_cast<void *>(connection.get())]
+        ->setConnection(connection);
+    };
 
   writerreader.on_message =
     [this](std::shared_ptr<typename S::Connection> connection,
@@ -1011,34 +1020,35 @@ bool WebSocketsServer<Encoder, Decoder>::_complete(S &server)
     };
 
   // close occurrence
-  writerreader.on_close = [this](std::shared_ptr<typename S::Connection> connection,
-                                 int status, const std::string &reason) {
-    // find the writing object, using the connection as index
-    // ScopeLock l(this->thelock);
-    auto wr =
-      this->writersreaders.find(reinterpret_cast<void *>(connection.get()));
+  writerreader.on_close =
+    [this](std::shared_ptr<typename S::Connection> connection, int status,
+           const std::string &reason) {
+      // find the writing object, using the connection as index
+      // ScopeLock l(this->thelock);
+      auto wr =
+        this->writersreaders.find(reinterpret_cast<void *>(connection.get()));
 
-    if (wr == this->writersreaders.end()) {
-      /* DUECA websockets.
+      if (wr == this->writersreaders.end()) {
+        /* DUECA websockets.
 
          Programming error? Cannot find the connection corresponding
          to a close attempt on a "write-and-read" URL.
       */
-      E_XTR("Closing connection, cannot find mapping at "
-            << "/write-and-read/" << connection->path_match[1]);
-    }
-    else {
-      /* DUECA websockets.
+        E_XTR("Closing connection, cannot find mapping at "
+              << "/write-and-read/" << connection->path_match[1]);
+      }
+      else {
+        /* DUECA websockets.
 
          Information on the closing of the connection of a client with
          a "write-and-read" URL. */
-      I_XTR("Closing connection and writer "
-            << wr->second->identification << " on connection "
-            << reinterpret_cast<void *>(connection.get()));
-      wr->second->doDisconnect();
-      this->writersreaders.erase(wr);
-    }
-  };
+        I_XTR("Closing connection and writer "
+              << wr->second->identification << " on connection "
+              << reinterpret_cast<void *>(connection.get()));
+        wr->second->doDisconnect();
+        this->writersreaders.erase(wr);
+      }
+    };
   PINGPONG(writerreader);
 
   server.io_service = runcontext;
@@ -1173,7 +1183,8 @@ void codeTypeInfo(Encoder &writer, const std::string &dataclass)
 template <typename Encoder, typename Decoder>
 void WebSocketsServer<Encoder, Decoder>::codeEntryInfo(
   std::ostream &s, const std::string &w_dataname, unsigned w_entryid,
-  const std::string &r_dataname, unsigned r_entryid) const
+  const std::string &r_dataname, unsigned r_entryid,
+  const std::string &r_label) const
 {
   Encoder writer(s);
 
@@ -1186,13 +1197,15 @@ void WebSocketsServer<Encoder, Decoder>::codeEntryInfo(
     if (r_dataname.size()) {
       writer.Key("read"); // 1
 
-      writer.StartObject(3);
+      writer.StartObject(4);
       writer.Key("dataclass"); // 1.1
       writer.String(r_dataname);
       writer.Key("entry"); // 1.2
       writer.Uint(r_entryid);
       writer.Key("typeinfo"); // 1.3
       codeTypeInfo(writer, r_dataname);
+      writer.Key("label"); // 1.4
+      writer.String(r_label);
       writer.EndObject();
     }
     if (w_dataname.size()) {

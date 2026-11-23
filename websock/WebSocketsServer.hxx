@@ -282,9 +282,11 @@ public: // coding function
   virtual void codeEmpty(std::ostream &s) const = 0;
 
   /** Write type information to given stream */
-  virtual void codeEntryInfo(std::ostream &s, const std::string &w_dataname,
-                             unsigned w_entryid, const std::string &r_dataname,
-                             unsigned r_entryid) const = 0;
+  virtual void
+  codeEntryInfo(std::ostream &s, const std::string &w_dataname,
+                unsigned w_entryid, const std::string &r_dataname,
+                unsigned r_entryid,
+                const std::string &r_label = std::string("")) const = 0;
 };
 
 /** Webserver providing access to DUECA channels.
@@ -548,7 +550,8 @@ public: // construction and further specification
   /** Code the type information in the reader object. */
   void codeEntryInfo(std::ostream &s, const std::string &w_dataname,
                      unsigned w_entryid, const std::string &r_dataname,
-                     unsigned r_entryid) const final;
+                     unsigned r_entryid,
+                     const std::string &r_label = std::string("")) const final;
 
   /** Destructor. */
   ~WebSocketsServer();
