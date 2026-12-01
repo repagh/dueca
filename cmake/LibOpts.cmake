@@ -7,7 +7,7 @@ function (MYLINKER_ARGUMENTS)
   # string with linker arguments.
 
   # extensions processed
-  set(EXTENSIONS a so dylib)
+  set(EXTENSIONS "\\.a" "\\.so" "\\.dylib")
 
   # output argument
   set(oneValueArgs OUTPUT)
@@ -84,10 +84,10 @@ function (MYLINKER_ARGUMENTS)
 
       # test for all known extensions
       foreach(ex ${EXTENSIONS})
-        # message(STATUS "F ${F} ex ${ex} fn ${FN} ^(.*)\\.${ex}$")
-        string(REGEX MATCH ".*\\.${ex}" FND ${FN})
+        # message(STATUS "F ${F} ex ${ex} fn ${FN} ^(.*)${ex}$")
+        string(REGEX MATCH ".*${ex}" FND ${FN})
         if (FND)
-          string(REGEX REPLACE "^(.*)\\.${ex}$" "\\1" F ${FN})
+          string(REGEX REPLACE "^(.*)${ex}$" "\\1" F ${FN})
           # message(STATUS "FND ${FND} ex ${ex} F ${F} RE ^(.*)\\.${ex}$")
           set(E ${ex})
         endif()
@@ -116,7 +116,7 @@ function (MYLINKER_ARGUMENTS)
           # message(STATUS "${LIBFOUND} not yet in lib")
         endif()
       else()
-        # message(STATUS "Ignoring library argument ${l}")
+        message(STATUS "Ignoring library argument ${l}")
       endif()
     endif()
 

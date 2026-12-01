@@ -1,7 +1,12 @@
 find_package(HDF5 REQUIRED COMPONENTS CXX)
 include(LibOpts)
 
-mylinker_arguments(OUTPUT HDF5_LINKLIBS LIBLIST ${HDF5_LIBRARIES})
+# on Fedora 45, find package returns hdf5_cpp-shared for HDF5_LIBRARIES
+# temporary fix getting
+#pkg_check_modules(HDF5P hdf5_cpp REQUIRED)
+
+#mylinker_arguments(OUTPUT HDF5_LINKLIBS LIBLIST ${HDF5P_LINK_LIBRARIES})
+#message(NOTICE "HDF5 libs ${HDF5_LINKLIBS} ${HDF5P_LINK_LIBRARIES} ")
 
 set(DCOSOURCES
 
