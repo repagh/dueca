@@ -5,12 +5,12 @@ dueca_includedir=@dueca_includedir@
 libdir=@libdir@
 version=@VERSION@
 staticsuffix=
-# hdf5libs=@HDF5_LINKLIBS@
-# hdf5include=@HDF5_INCLUDE_DIRS@
+hdf5libs=@HDF5_LINKLIBS_PKG@
+hdf5include=@HDF5_INCLUDE_DIRS_PKG@
 
 Name: dueca-hdf
 Description: HDF5 logging tools for dueca
 Version: ${version}
-Libs: -L${libdir} -ldueca-hdf${staticsuffix}
-Cflags: -I${dueca_includedir}/hdf5utils -DDUECA_CONFIG_HDF5
-Requires: dueca = ${version}, hdf5_cpp
+Libs: -L${libdir} -ldueca-hdf${staticsuffix} ${hdf5libs}
+Cflags: -I${dueca_includedir}/hdf5utils ${hdf5include} -DDUECA_CONFIG_HDF5
+Requires: dueca = ${version}@HDF5_PKGCONF@
