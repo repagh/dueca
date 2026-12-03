@@ -6,7 +6,6 @@
 #       copyright       : (c) 2016 TUDelft-AE-C&S
 
 pkg_check_modules(GTKMM24 REQUIRED gtkmm-2.4)
-pkg_check_modules(GLADE2 REQUIRED libglade-2.0)
 
 set(SOURCES GtkMMGladeWindow.cxx)
 
@@ -23,7 +22,7 @@ dueca_add_library(dueca-gtkmm
   SOURCES ${SOURCES}
   LINKLIBS dueca dueca-gtk2 ${GTKMM24_LIBRARIES}
   LINKDIRS ${GTKMM24_LIBRARY_DIRS}
-  COMPILEOPTIONS ${GTKMM24_CFLAGS} ${GLADE2_CFLAGS}
+  COMPILEOPTIONS ${GTKMM24_CFLAGS}
   INCLUDEDIRS ${INCDIRS})
 
 install(FILES ${CMAKE_CURRENT_BINARY_DIR}/dueca-gtkmm.pc

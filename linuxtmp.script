@@ -29,7 +29,7 @@ fi
 # check and if not install
 python -c "import pynput" || pip install pynput
 python -c "import wmctrl" || pip install wmctrl
-
+python -c "import aggdraw" || pip install aggdraw
 
 OPTLEVEL=${OPTLEVEL:-0}
 

@@ -7,18 +7,22 @@
 
 include(LibOpts)
 
-if (APPLE)
+if(APPLE)
   set(INKSCAPE "/Applications/Inkscape.app/Contents/Resources/bin/inkscape")
 else()
   find_program(INKSCAPE inkscape)
 endif()
 
-if (ALSO_INIT_GLUT)
+if(ALSO_INIT_GLUT)
   find_package(GLUT REQUIRED)
 endif()
 
 pkg_check_modules(GTK2 REQUIRED gtk+-2.0)
-pkg_check_modules(GLADE2 REQUIRED libglade-2.0)
+
+pkg_check_modules(GLADE2 libglade-2.0)
+if(GLADE2_FOUND)
+  list(APPEND GLADE2_CFLAGS -DHAVE_LIBGLADE)
+endif()
 
 set(INSTALLHEADERS GtkGladeWindow.hxx GtkCaller.hxx GladeException.hxx)
 

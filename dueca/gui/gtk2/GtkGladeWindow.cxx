@@ -36,8 +36,8 @@ bool GtkGladeWindow::initialised_glade = false;
 bool GtkGladeWindow::initialised_gtkmm = false;
 
 GtkGladeWindow::GtkGladeWindow() :
-  window(reinterpret_cast<GtkWidget*>(NULL)),
-  xmltree(reinterpret_cast<GladeXML*>(NULL)),
+  window(reinterpret_cast<GtkWidget *>(NULL)),
+  xmltree(reinterpret_cast<GladeXML *>(NULL)),
   builder(NULL),
   offset_x(-1),
   offset_y(-1),
@@ -53,15 +53,15 @@ GtkGladeWindow::~GtkGladeWindow()
   g_object_unref(G_OBJECT(xmltree));
 }
 
-bool GtkGladeWindow::readGladeFile(const char* file,
-                                   const char* mainwidget,
+bool GtkGladeWindow::readGladeFile(const char *file, const char *mainwidget,
                                    gpointer client,
                                    const GladeCallbackTable *table,
                                    bool main_only)
 {
 
   // glade or builder?
-  std::ifstream testfile; testfile.open(file);
+  std::ifstream testfile;
+  testfile.open(file);
   if (!testfile.is_open()) {
     /* DUECA graphics.
 
@@ -71,6 +71,7 @@ bool GtkGladeWindow::readGladeFile(const char* file,
     E_CNF("GtkGladeWindow cannot open file " << file);
     return false;
   }
+
   bool chooseglade = false;
   std::string line;
   while (!testfile.eof()) {
@@ -83,6 +84,7 @@ bool GtkGladeWindow::readGladeFile(const char* file,
   testfile.close();
 
   if (chooseglade) {
+#if HAVE_LIBGLADE
     if (!initialised_glade) {
       glade_init();
       initialised_glade = true;
@@ -104,6 +106,17 @@ bool GtkGladeWindow::readGladeFile(const char* file,
 
     // get the main widget
     window = glade_xml_get_widget(xmltree, mainwidget);
+#else
+    /* DUECA graphics.
+
+       The interface file is an old glade-based file. libglade is
+       no longer available to this platform. Convert the file to
+       gtk-builder compatibility before use.
+    */
+
+    E_CNF("gtk builder, cannot handle old libglade file " << file);
+    return false;
+#endif
   }
   else {
     if (builder == NULL) {
@@ -118,8 +131,7 @@ bool GtkGladeWindow::readGladeFile(const char* file,
            Problem reading the interface file with gtk-builder. Please
            check its validity.
          */
-        E_CNF("gtk builder error " << gerror->message <<
-              " for file " << file);
+        E_CNF("gtk builder error " << gerror->message << " for file " << file);
         return false;
       }
     }
@@ -166,13 +178,12 @@ void GtkGladeWindow::connectCallbacks(gpointer client,
 
     if (builder) {
       // lookup the widget and link the function
-      GObject* b = gtk_builder_get_object(builder, cbl->widget);
+      GObject *b = gtk_builder_get_object(builder, cbl->widget);
       if (b) {
-        GtkCaller* caller = cbl->func->clone(client);
+        GtkCaller *caller = cbl->func->clone(client);
         caller->setGPointer(cbl->user_data);
         // link the callback function
-        g_signal_connect(b, cbl->signal, caller->callback(),
-                         caller);
+        g_signal_connect(b, cbl->signal, caller->callback(), caller);
       }
       else {
         // failure to find this widget
@@ -186,13 +197,12 @@ void GtkGladeWindow::connectCallbacks(gpointer client,
     }
     else {
       // lookup the widget and link the function
-      GtkWidget* b = glade_xml_get_widget(xmltree, cbl->widget);
+      GtkWidget *b = glade_xml_get_widget(xmltree, cbl->widget);
       if (b) {
-        GtkCaller* caller = cbl->func->clone(client);
+        GtkCaller *caller = cbl->func->clone(client);
         caller->setGPointer(cbl->user_data);
         // link the callback function
-        g_signal_connect(G_OBJECT(b), cbl->signal, caller->callback(),
-                         caller);
+        g_signal_connect(G_OBJECT(b), cbl->signal, caller->callback(), caller);
       }
 
       else {
@@ -219,30 +229,29 @@ void GtkGladeWindow::connectCallbacksAfter(gpointer client,
 
     if (builder) {
       // lookup the widget and link the function
-          GObject* b = gtk_builder_get_object(builder, cbl->widget);
-    if (b) {
-      GtkCaller* caller = cbl->func->clone(client);
-      caller->setGPointer(cbl->user_data);
-      // link the callback function
-      g_signal_connect_after(b, cbl->signal, caller->callback(),
-                               caller);
-    }
+      GObject *b = gtk_builder_get_object(builder, cbl->widget);
+      if (b) {
+        GtkCaller *caller = cbl->func->clone(client);
+        caller->setGPointer(cbl->user_data);
+        // link the callback function
+        g_signal_connect_after(b, cbl->signal, caller->callback(), caller);
+      }
 
-    else {
-      // failure to find this widget
-      /* DUECA graphics.
+      else {
+        // failure to find this widget
+        /* DUECA graphics.
 
          Cannot find a widget in the gtk-builder model, when trying
          to connect the callbacks.
        */
-      W_CNF("Cannot find widget " << cbl->widget);
+        W_CNF("Cannot find widget " << cbl->widget);
       }
     }
     else {
       // lookup the widget and link the function
-      GtkWidget* b = glade_xml_get_widget(xmltree, cbl->widget);
+      GtkWidget *b = glade_xml_get_widget(xmltree, cbl->widget);
       if (b) {
-        GtkCaller* caller = cbl->func->clone(client);
+        GtkCaller *caller = cbl->func->clone(client);
         caller->setGPointer(cbl->user_data);
         // link the callback function
         g_signal_connect_after(G_OBJECT(b), cbl->signal, caller->callback(),
@@ -264,21 +273,17 @@ void GtkGladeWindow::connectCallbacksAfter(gpointer client,
   }
 }
 
-GtkWidget* GtkGladeWindow::operator [] (const char* wname)
+GtkWidget *GtkGladeWindow::operator[](const char *wname)
 {
-  if (xmltree) return glade_xml_get_widget(xmltree, wname);
-  if (builder) return GTK_WIDGET(gtk_builder_get_object(builder, wname));
+  if (xmltree)
+    return glade_xml_get_widget(xmltree, wname);
+  if (builder)
+    return GTK_WIDGET(gtk_builder_get_object(builder, wname));
   return NULL;
 }
 
-void GtkGladeWindow::show()
-{
-  gtk_widget_show(window);
-}
+void GtkGladeWindow::show() { gtk_widget_show(window); }
 
-void GtkGladeWindow::hide()
-{
-  gtk_widget_hide(window);
-}
+void GtkGladeWindow::hide() { gtk_widget_hide(window); }
 
 } // namespace dueca
