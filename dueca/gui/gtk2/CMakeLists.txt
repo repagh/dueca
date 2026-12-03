@@ -21,7 +21,7 @@ pkg_check_modules(GTK2 REQUIRED gtk+-2.0)
 
 pkg_check_modules(GLADE2 libglade-2.0)
 if(GLADE2_FOUND)
-  list(APPEND GLADE2_CFLAGS -DHAVE_LIBGLADE)
+  set(HAVE_LIBGLADE 1)
 endif()
 
 set(INSTALLHEADERS GtkGladeWindow.hxx GtkCaller.hxx GladeException.hxx)
@@ -37,9 +37,11 @@ set(GLADEFILES tinydueca_if.glade2 activity_view.glade2
   channel_datamonitor.glade2 channel_overview.glade2)
 
 configure_file(dueca-gtk2.pc.in dueca-gtk2.pc @ONLY)
+configure_file(dueca-gtk2-glade.h.in dueca-gtk2-glade.h)
 
 set(INCDIRS ${CMAKE_BINARY_DIR} ${CMAKE_SOURCE_DIR}
   ${CMAKE_BINARY_DIR}/dueca ${CMAKE_SOURCE_DIR}/dueca
+  ${CMAKE_CURRENT_BINARY_DIR}
   ${GTK2_INCLUDE_DIRS} ${GLADE_INCLUDE_DIRS})
 
 dueca_add_library(dueca-gtk2
@@ -64,7 +66,7 @@ foreach(S ${SCRIPTLANG})
     DESTINATION ${CMAKE_INSTALL_LIBDIR}/pkgconfig)
 endforeach()
 
-install(FILES ${INSTALLHEADERS}
+install(FILES ${INSTALLHEADERS} ${CMAKE_CURRENT_BINARY_DIR}/dueca-gtk2-glade.h
   DESTINATION ${CMAKE_INSTALL_INCLUDEDIR}/dueca/dueca/gui/gtk2)
 
 install(FILES ${CMAKE_CURRENT_BINARY_DIR}/dueca-gtk2.pc

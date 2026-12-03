@@ -15,8 +15,11 @@
 #define GtkGladeWindow_hxx
 
 #include <dueca_ns.h>
+#include <dueca-gtk2-glade.h>
+#if defined(HAVE_LIBGLADE)
 #include <glade/glade.h>
 #include <glade/glade-xml.h>
+#endif
 #include <vector>
 #include <string>
 #include <map>
@@ -26,7 +29,7 @@
 
 // Forward declaration
 namespace Gtk {
-  class Widget;
+class Widget;
 }
 
 /** \file gtk2/GtkGladeWindow.hxx
@@ -35,78 +38,78 @@ namespace Gtk {
 namespace dueca {
 
 /** creation of a caller, 1 parameter and the gpointer parameter. */
-template<class T, typename RET, typename P1>
-GtkCaller* gtk_callback( RET (T:: *call) (P1, gpointer) )
+template <class T, typename RET, typename P1>
+GtkCaller *gtk_callback(RET (T::*call)(P1, gpointer))
 {
-  return new GtkCallerImp1<T,RET,P1>(call);
+  return new GtkCallerImp1<T, RET, P1>(call);
 }
 
 /** creation of a caller, 2 parameters and the gpointer parameter. */
-template<class T, typename RET, typename P1, typename P2>
-GtkCaller* gtk_callback( RET (T:: *call) (P1, P2, gpointer) )
+template <class T, typename RET, typename P1, typename P2>
+GtkCaller *gtk_callback(RET (T::*call)(P1, P2, gpointer))
 {
-  return new GtkCallerImp2<T,RET,P1,P2>(call);
+  return new GtkCallerImp2<T, RET, P1, P2>(call);
 }
 
 /** creation of a caller, 3 parameters and the gpointer parameter. */
-template<class T, typename RET, typename P1, typename P2, typename P3>
-GtkCaller* gtk_callback( RET (T:: *call) (P1, P2, P3, gpointer) )
+template <class T, typename RET, typename P1, typename P2, typename P3>
+GtkCaller *gtk_callback(RET (T::*call)(P1, P2, P3, gpointer))
 {
-  return new GtkCallerImp3<T,RET,P1,P2,P3>(call);
+  return new GtkCallerImp3<T, RET, P1, P2, P3>(call);
 }
 
 /** creation of a caller, 4 parameters and the gpointer parameter. */
-template<class T, typename RET, typename P1, typename P2, typename P3,
-         typename P4>
-GtkCaller* gtk_callback( RET (T:: *call) (P1, P2, P3, P4, gpointer) )
+template <class T, typename RET, typename P1, typename P2, typename P3,
+          typename P4>
+GtkCaller *gtk_callback(RET (T::*call)(P1, P2, P3, P4, gpointer))
 {
-  return new GtkCallerImp4<T,RET,P1,P2,P3,P4>(call);
+  return new GtkCallerImp4<T, RET, P1, P2, P3, P4>(call);
 }
 
 /** creation of a caller, 5 parameters and the gpointer parameter. */
-template<class T, typename RET, typename P1, typename P2, typename P3,
-         typename P4, typename P5>
-GtkCaller* gtk_callback( RET (T:: *call) (P1, P2, P3, P4, P5, gpointer) )
+template <class T, typename RET, typename P1, typename P2, typename P3,
+          typename P4, typename P5>
+GtkCaller *gtk_callback(RET (T::*call)(P1, P2, P3, P4, P5, gpointer))
 {
-  return new GtkCallerImp5<T,RET,P1,P2,P3,P4,P5>(call);
+  return new GtkCallerImp5<T, RET, P1, P2, P3, P4, P5>(call);
 }
 
 /** creation of a caller, 6 parameters and the gpointer parameter. */
-template<class T, typename RET, typename P1, typename P2, typename P3,
-         typename P4, typename P5, typename P6>
-GtkCaller* gtk_callback( RET (T:: *call) (P1, P2, P3, P4, P5, P6, gpointer) )
+template <class T, typename RET, typename P1, typename P2, typename P3,
+          typename P4, typename P5, typename P6>
+GtkCaller *gtk_callback(RET (T::*call)(P1, P2, P3, P4, P5, P6, gpointer))
 {
-  return new GtkCallerImp6<T,RET,P1,P2,P3,P4,P5,P6>(call);
+  return new GtkCallerImp6<T, RET, P1, P2, P3, P4, P5, P6>(call);
 }
 
 /** creation of a caller, 7 parameters and the gpointer parameter. */
-template<class T, typename RET, typename P1, typename P2, typename P3,
-         typename P4, typename P5, typename P6, typename P7>
-GtkCaller* gtk_callback( RET (T:: *call) (P1, P2, P3, P4, P5, P6, P7,
-                                          gpointer) )
+template <class T, typename RET, typename P1, typename P2, typename P3,
+          typename P4, typename P5, typename P6, typename P7>
+GtkCaller *gtk_callback(RET (T::*call)(P1, P2, P3, P4, P5, P6, P7, gpointer))
 {
-  return new GtkCallerImp7<T,RET,P1,P2,P3,P4,P5,P6,P7>(call);
+  return new GtkCallerImp7<T, RET, P1, P2, P3, P4, P5, P6, P7>(call);
 }
 
 /** creation of a caller, 8 parameters and the gpointer parameter. */
-template<class T, typename RET, typename P1, typename P2, typename P3,
-         typename P4, typename P5, typename P6, typename P7, typename P8>
-GtkCaller* gtk_callback( RET (T:: *call) (P1, P2, P3, P4, P5, P6, P7, P8,
-                                          gpointer) )
+template <class T, typename RET, typename P1, typename P2, typename P3,
+          typename P4, typename P5, typename P6, typename P7, typename P8>
+GtkCaller *gtk_callback(RET (T::*call)(P1, P2, P3, P4, P5, P6, P7, P8,
+                                       gpointer))
 {
-  return new GtkCallerImp8<T,RET,P1,P2,P3,P4,P5,P6,P7,P8>(call);
+  return new GtkCallerImp8<T, RET, P1, P2, P3, P4, P5, P6, P7, P8>(call);
 }
 
 /** Structure that assembles a widget name, a callback function and
     the widget signal that should trigger the callback function. */
-struct GladeCallbackTable {
+struct GladeCallbackTable
+{
   /** Widget name for linking callback */
   const char *widget;
   /** GTK signal name. */
   const char *signal;
   /** Function receiving the callback. Create this one with a
       gtk_callback() function. */
-  GtkCaller* func;
+  GtkCaller *func;
   /** User data pointer. */
   gpointer user_data;
 };
@@ -179,13 +182,15 @@ class GtkGladeWindow
   static bool initialised_gtkmm;
 
   /** The window. */
-  GtkWidget* window;
+  GtkWidget *window;
 
+#if defined(HAVE_LIBGLADE)
   /** The xml tree */
-  GladeXML* xmltree;
+  GladeXML *xmltree;
+#endif
 
   /** Builder */
-  GtkBuilder* builder;
+  GtkBuilder *builder;
 
   /** X coordinate of requested window position, -1 if default */
   int offset_x;
@@ -200,7 +205,7 @@ class GtkGladeWindow
   int size_y;
 
   /** A map of already initialized C++ widget objects */
-  std::map<std::string, Gtk::Widget*> widgets;
+  std::map<std::string, Gtk::Widget *> widgets;
 
 public:
   /** Constructor. */
@@ -222,11 +227,11 @@ public:
                          its children. Otherwise it loads all windows
                          and widgets from the glade file.
       \returns           true if all OK. */
-  bool readGladeFile(const char* file,
-                     const char* mainwidget,
+  bool readGladeFile(const char *file, const char *mainwidget,
                      gpointer client = NULL,
                      const GladeCallbackTable *table =
-                     reinterpret_cast<GladeCallbackTable*>(NULL), bool main_only = true);
+                       reinterpret_cast<GladeCallbackTable *>(NULL),
+                     bool main_only = true);
 
   /** Connect callbacks to widgets. You can repeatedly use this
       function, adding more callbacks to the widgets.
@@ -249,7 +254,7 @@ public:
 
   /** Access the widgets in this interface.
       \param wname       Widget name. */
-  GtkWidget* operator [] (const char* wname);
+  GtkWidget *operator[](const char *wname) const;
 
   /** Open the window */
   void show();
@@ -266,8 +271,7 @@ public:
         myGladeWindow.getWidget("myButton", b);
     * \endcode
     */
-  template<typename T>
-  T* getWidget(const std::string& name, T*& w);
+  template <typename T> T *getWidget(const std::string &name, T *&w);
 
   /** \brief Obtain gtk widget with name 'name' as a C++ object using a derived class
     *
@@ -277,8 +281,7 @@ public:
       myGladeWindow.getWidgetDerived("myButton", b);
     * \endcode
     */
-  template<typename T>
-      T* getWidgetDerived(const std::string& name, T*& w);
+  template <typename T> T *getWidgetDerived(const std::string &name, T *&w);
 
   /** \brief Obtain gtk widget with name 'name' as a C++ object
     *
@@ -287,7 +290,7 @@ public:
       Gtk::Widget* b = myGladeWindow.getWidget("myButton");
     * \endcode
     */
-  Gtk::Widget* getWidget(const std::string& name);
+  Gtk::Widget *getWidget(const std::string &name);
 
   /// Init function for gtkmm
   void initGtkMM();
@@ -298,10 +301,15 @@ public:
                    x. p[1] offset y, if either < 0, position hints are
                    ignored. p[2] width, p[3] height, if either <= 0,
                    size hints are ignored. Vector must have 2 or 4 elements. */
-  inline bool setWindow(const std::vector<int>& p)
-  { if (p.size() == 2 || p.size() == 4) {
-      offset_x = p[0]; offset_y = p[1];
-      if (p.size() == 4) { size_x = p[2]; size_y = p[3]; }
+  inline bool setWindow(const std::vector<int> &p)
+  {
+    if (p.size() == 2 || p.size() == 4) {
+      offset_x = p[0];
+      offset_y = p[1];
+      if (p.size() == 4) {
+        size_x = p[2];
+        size_y = p[3];
+      }
       return true;
     }
     return false;
@@ -309,31 +317,33 @@ public:
 };
 
 #if GTK_MAJOR_VERSION >= 2
-template<typename T>
-  T* GtkGladeWindow::getWidget(const std::string& name, T*& w)
+template <typename T>
+T *GtkGladeWindow::getWidget(const std::string &name, T *&w)
 {
-  w = dynamic_cast<T*>(getWidget(name));
+  w = dynamic_cast<T *>(operator[](name.c_str()));
   return w;
 }
 
-template<typename T>
-  T* GtkGladeWindow::getWidgetDerived(const std::string& name, T*& w)
+template <typename T>
+T *GtkGladeWindow::getWidgetDerived(const std::string &name, T *&w)
 {
-  if (!initialised_gtkmm) initGtkMM();
+  if (!initialised_gtkmm)
+    initGtkMM();
 
-  std::map<std::string, Gtk::Widget*>::iterator it = widgets.find(name);
+  std::map<std::string, Gtk::Widget *>::iterator it = widgets.find(name);
   if (it != widgets.end()) {
-    return dynamic_cast<T*>(it->second);
-  } else {
-    if (GtkWidget* cw = glade_xml_get_widget(xmltree, name.c_str())) {
-      w = new T(cw);
-      widgets[name] = w;
-      return w;
-    } else {
-      throw (GladeException("Widget \"" + name + "\" does not exist!"));
-    }
+    return dynamic_cast<T *>(it->second);
+  }
+  if (GtkWidget *cw = operator[](name.c_str())) {
+    w = new T(cw);
+    widgets[name] = w;
+    return w;
+  }
+  else {
+    throw(GladeException("Widget \"" + name + "\" does not exist!"));
   }
 }
+
 #endif
 
 } // namespace dueca

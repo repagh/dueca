@@ -24,7 +24,7 @@ Gtk::Widget* GtkGladeWindow::getWidget(const std::string& name)
   if (it != widgets.end()) {
     return it->second;
   } else {
-    if (GtkWidget* cw = glade_xml_get_widget(xmltree, name.c_str())) {
+    if (GtkWidget* cw = operator[](name.c_str())) {
       Gtk::Widget* wmm = Glib::wrap(cw);
       if (wmm) {
         widgets[name] = wmm;

@@ -19,12 +19,16 @@
 #include <dueca-conf.h>
 #include "GtkGladeWindow.hxx"
 #include "GtkDuecaButtons.hxx"
+
+#if defined(HAVE_LIBGLADE)
 // on rh9, this still has a 'new' in it, and thus compilation fails
 extern "C" {
 #define new gnew
 #include "glade/glade-build.h"
 #undef new
 }
+#endif
+
 #include "DuecaPath.hxx"
 #define E_CNF
 #define W_CNF
@@ -37,7 +41,9 @@ bool GtkGladeWindow::initialised_gtkmm = false;
 
 GtkGladeWindow::GtkGladeWindow() :
   window(reinterpret_cast<GtkWidget *>(NULL)),
+#if defined(HAVE_LIBGLADE)
   xmltree(reinterpret_cast<GladeXML *>(NULL)),
+#endif
   builder(NULL),
   offset_x(-1),
   offset_y(-1),
@@ -50,7 +56,9 @@ GtkGladeWindow::GtkGladeWindow() :
 GtkGladeWindow::~GtkGladeWindow()
 {
   hide();
+#if defined(HAVE_LIBGLADE)
   g_object_unref(G_OBJECT(xmltree));
+#endif
 }
 
 bool GtkGladeWindow::readGladeFile(const char *file, const char *mainwidget,
@@ -196,6 +204,7 @@ void GtkGladeWindow::connectCallbacks(gpointer client,
       }
     }
     else {
+#if defined(HAVE_LIBGLADE)
       // lookup the widget and link the function
       GtkWidget *b = glade_xml_get_widget(xmltree, cbl->widget);
       if (b) {
@@ -205,7 +214,9 @@ void GtkGladeWindow::connectCallbacks(gpointer client,
         g_signal_connect(G_OBJECT(b), cbl->signal, caller->callback(), caller);
       }
 
-      else {
+      else
+#endif
+      {
         // failure to find this widget
         /* DUECA graphics.
 
@@ -248,6 +259,7 @@ void GtkGladeWindow::connectCallbacksAfter(gpointer client,
       }
     }
     else {
+#if defined(HAVE_LIBGLADE)
       // lookup the widget and link the function
       GtkWidget *b = glade_xml_get_widget(xmltree, cbl->widget);
       if (b) {
@@ -258,7 +270,9 @@ void GtkGladeWindow::connectCallbacksAfter(gpointer client,
                                caller);
       }
 
-      else {
+      else
+#endif
+      {
         // failure to find this widget
         /* DUECA graphics.
 
@@ -273,10 +287,12 @@ void GtkGladeWindow::connectCallbacksAfter(gpointer client,
   }
 }
 
-GtkWidget *GtkGladeWindow::operator[](const char *wname)
+GtkWidget *GtkGladeWindow::operator[](const char *wname) const
 {
+#if defined(HAVE_LIBGLADE)
   if (xmltree)
     return glade_xml_get_widget(xmltree, wname);
+#endif
   if (builder)
     return GTK_WIDGET(gtk_builder_get_object(builder, wname));
   return NULL;
