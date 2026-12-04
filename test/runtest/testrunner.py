@@ -1222,7 +1222,7 @@ class CheckWord:
                 )
             )
             print(
-                f"Failed to find image {self.word} near "
+                f"Failed to find word '{self.word}' near "
                 f"{x}, {y} after {cnt+1} checks"
             )
             lastxy = x, y

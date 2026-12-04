@@ -59,7 +59,7 @@
     <check-image window="Record&amp;Replay control - PHLAB" x="121" y="42" template="word-Record" testsize="64" timeout="10.0" wait="0.5"/>
     <click relative="true" x="1" y="-4" button="Button.left" pressed="true" wait="0.3"/>
     <click relative="true" x="1" y="-4" button="Button.left" pressed="false" wait="0.3"/>
-    <check-image window="Record&amp;Replay control - PHLAB" x="105" y="214" template="word-Prepare" testsize="140" timeout="10.0" wait="0.5"/>
+    <check-image window="Record&amp;Replay control - PHLAB" x="100" y="214" template="word-Prepare" testsize="140" timeout="10.0" wait="0.5"/>
     <click relative="true" x="37" y="-4" button="Button.left" pressed="true" wait="0.3"/>
     <click relative="true" x="37" y="-4" button="Button.left" pressed="false" wait="0.3"/>
     <check-image window="DUECA/DUSIME control panel" x="496" y="206" template="graybuttonsel" testsize="64" timeout="10.0" wait="0.5"/>

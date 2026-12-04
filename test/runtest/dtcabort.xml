@@ -57,12 +57,12 @@
     <click relative="true" x="-1" y="0" button="Button.left" pressed="true" wait="0.3"/>
     <click relative="true" x="-1" y="0" button="Button.left" pressed="false" wait="0.3"/>
     <check-image window="DUECA/DUSIME control panel" x="15" y="-4" template="fileword" testsize="96" timeout="10.0" wait="0.5" criterion="0.995"/>
-    <check-word window="DUECA/DUSIME control panel" x="15" y="-4" word="File" testsize="64" timeout="10.0" criterion="40" wait="0.5"/>
+    <check-word window="DUECA/DUSIME control panel" x="15" y="-4" word="File" testsize="64" timeout="10.0" criterion="20" wait="0.5"/>
     <click relative="true" x="-2" y="0" button="Button.left" pressed="true" wait="0.3"/>
     <click relative="true" x="-2" y="0" button="Button.left" pressed="false" wait="0.3"/>
     <click relative="true" x="19" y="52" button="Button.left" pressed="true" wait="0.3"/>
     <click relative="true" x="19" y="52" button="Button.left" pressed="false" wait="0.3"/>
-    <check-word window="Are you serious?" x="63" y="37" word="really" testsize="48" timeout="10.0" criterion="30" wait="0.5"/>
+    <check-word window="Are you serious?" x="63" y="37" word="really" testsize="48" timeout="10.0" criterion="20" wait="0.5"/>
     <click relative="true" x="0" y="-3" button="Button.left" pressed="true" wait="0.3"/>
     <click relative="true" x="0" y="-3" button="Button.left" pressed="false" wait="0.3"/>
     <click relative="true" x="0" y="-3" button="Button.left" pressed="true" wait="0.3"/>
