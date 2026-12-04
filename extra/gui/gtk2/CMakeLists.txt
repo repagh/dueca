@@ -6,7 +6,7 @@
 #       copyright       : (c) 2016 TUDelft-AE-C&S
 
 pkg_check_modules(GTK2 REQUIRED gtk+-2.0)
-pkg_check_modules(GTKGLEXT REQUIRED gtkglext-1.0)
+# pkg_check_modules(GTKGLEXT REQUIRED gtkglext-1.0)
 
 set(SOURCES GtkGLWidgetHelper.cxx GtkGLWidgetHelper.hxx
             GtkOpenGLHelper.cxx GtkOpenGLHelper.hxx)

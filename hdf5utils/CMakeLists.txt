@@ -4,13 +4,21 @@ include(LibOpts)
 # on Fedora 45, find_package returns hdf5_cpp-shared for HDF5_LIBRARIES
 # if pkg-config file is there, use that
 pkg_check_modules(HDF5P hdf5_cpp)
+
+# on Ubuntu, go with serial
+pkg_check_modules(HDF5S hdf5-serial)
+
 if (HDF5P_FOUND)
   set(HDF5_PKGCONF ", hdf5_cpp")
   set(HDF5_INCLUDE_DIRS_PKG "")
   set(HDF5_LINKLIBS_PKG "")
 else()
-  mylinker_arguments(OUTPUT HDF5_LINKLIBS_PKG LIBLIST ${HDF5_LINK_LIBRARIES})
-  set(HDF5_INCLUDE_DIRS_PKG ${HDF5_INCLUDE_DIRS})
+  mylinker_arguments(OUTPUT HDF5_LINKLIBS_PKG LIBLIST ${HDF5_LIBRARIES})
+  foreach(D ${HDF5_INCLUDE_DIRS})
+    set(HDF5_INCLUDE_DIRS_PKG "${HDF5_INCLUDE_DIRS_PKG} -I${D}")
+  endforeach()
+  # message(NOTICE "HDF5 ${HDF5_LINK_LIBRARIES} P:${HDF5_LINKLIBS_PKG}")
+  # message(NOTICE "HDF5 ${HDF5_INCLUDE_DIRS} I:${HDF5_INCLUDE_DIRS_PKG}")
   set(HDF5_PKGCONF "")
 endif()
 
