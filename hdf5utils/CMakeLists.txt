@@ -5,9 +5,6 @@ include(LibOpts)
 # if pkg-config file is there, use that
 pkg_check_modules(HDF5P hdf5_cpp)
 
-# on Ubuntu, go with serial
-pkg_check_modules(HDF5S hdf5-serial)
-
 if (HDF5P_FOUND)
   set(HDF5_PKGCONF ", hdf5_cpp")
   set(HDF5_INCLUDE_DIRS_PKG "")
