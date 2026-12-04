@@ -1,31 +1,33 @@
-#!/usr/bin/env python3
-# -*- coding: utf-8 -*-
+# /usr/bin/env python3
 """
 Created on Mon Sep 27 20:32:23 2021
 
 @author: repa
 """
 
-from PIL import ImageGrab
-import aggdraw
-import pytesseract
-import numpy as np
+import argparse
+import asyncio
+import glob
+import os
+import pathlib
 import re
+import subprocess
+import sys
+import time
+from math import sqrt
+
+import aggdraw
 import cv2
+
+# import pytesseract
+import easyocr
+import numpy as np
 import pynput
+from duecautils.xmlutil import XML_comment, XML_interpret_bool, XML_tag
+from lxml import etree
+from PIL import ImageGrab
 from pynput.keyboard import Key
 from wmctrl import Window
-from math import sqrt
-import subprocess
-import os
-import asyncio
-import time
-import argparse
-import pathlib
-import glob
-import sys
-from lxml import etree
-from duecautils.xmlutil import XML_comment, XML_tag, XML_interpret_bool
 
 base = "/tmp/tmp.runner"
 x11display = os.environ.get("DISPLAY")
@@ -47,6 +49,21 @@ templates_folder = ""
 clickdebug = False
 
 _TMPLATE_MATCH = re.compile(r"^([a-zA-Z-]+)(_[0-9a-zA-Z]+)?\.png$")
+ocrreader = easyocr.Reader(['en'])
+
+def read_image(img, **kwargs):
+
+    res = {'text':[], 'left':[], 'top':[], 'conf':[], 'width':[], 'height':[]}
+    for l in ocrreader.readtext(img, **kwargs):
+        res['text'].append(l[1])
+        res['conf'].append(l[2]*40)
+        res['left'].append(l[0][0][0])
+        res['top'].append(l[0][0][1])
+        res['width'].append(l[0][1][0]-l[0][0][0])
+        res['height'].append(l[0][2][1]-l[0][1][1])
+    return res
+
+    # return pytesseract.image_to_data(img, lang='en', output_type=pytesseract.Output.DICT)
 
 
 def _load_templates(tpattern: str):
@@ -115,7 +132,8 @@ def _find_word(area, criterion=40, dist=16):
     word = ''
     bounds = 0,0,0,0
 
-    d = pytesseract.image_to_data(area, output_type=pytesseract.Output.DICT)
+    #d = pytesseract.image_to_data(area, output_type=pytesseract.Output.DICT)
+    d = read_image(area, width_ths=0.1)
     for wrd, x, y, conf, w, h in zip(d['text'], d['left'], d['top'], d['conf'], d['width'], d['height']):
         if not wrd:
             continue
@@ -145,15 +163,18 @@ def _match_word(area, matchword, criterion=40):
     dev = ha**2 + wa**2
     word = ''
     bounds = 0,0,0,0
-    d = pytesseract.image_to_data(area, output_type=pytesseract.Output.DICT)
+    #d = pytesseract.image_to_data(area, output_type=pytesseract.Output.DICT)
+    d = read_image(area, allowlist=matchword, width_ths=0.1)
 
     for wrd, x, y, conf, w, h in zip(d['text'], d['left'], d['top'], d['conf'], d['width'], d['height']):
 
-        if not wrd or wrd != matchword:
-            continue
-
         xdev = x + w // 2 - wa // 2
         ydev = y + h // 2 - ha // 2
+
+        if not wrd or wrd != matchword:
+            print(f"Rejecting mismatched '{wrd}' at distance {xdev},{ydev}, searched {matchword}")
+            continue
+
         if conf < criterion:
             print(f"Rejecting word '{wrd}' at distance {xdev},{ydev} for conf={conf}({criterion})")
             continue
@@ -189,10 +210,7 @@ class Translation:
             return False
         if y < w.y - self.offset_y - self.extra_y - margin:
             return False
-        if y > w.y + w.h - self.offset_y + margin:
-            return False
-        # print(f"In window {w.wm_name} at {w.x},{w.y} size {w.w}x{w.h}")
-        return True
+        return y > w.y + w.h - self.offset_y + margin
 
     def toWindow(self, x, y, w):
         # print(f"To window {w.wm_name} at {w.x},{w.y} size {w.w}x{w.h}")
@@ -205,7 +223,7 @@ class Translation:
 
 translation = None
 
-known_windows = dict()
+known_windows = { }
 
 
 def findWindow(name: str):
@@ -222,7 +240,7 @@ def findWindow(name: str):
                 f"Window moved {w.wm_name} {w.wm_state} to {w.x},{w.y} size {w.w},{w.h}"
             )
         if w.wm_name == name:
-            print(f"Matching window found")
+            print(f"Matching window found ({name})")
             return w
     return None
 
@@ -329,7 +347,7 @@ class Offset:
 
     def __init__(self, xmlroot=None, xmlnode=None, x=0, y=0):
 
-        global translation, criterion, template_pattern
+        global criterion, template_pattern
         if xmlroot is not None:
             self.xmlnode = etree.SubElement(xmlroot, "offset")
             self.xmlnode.set("x", str(x))
@@ -404,8 +422,6 @@ class Click:
             self.pressed = XML_interpret_bool(xmlnode.get("pressed", "false"))
 
     async def execute(self):
-        global the_mouse
-        global translation
         global lastpress, lastrelease
 
         print(
@@ -491,9 +507,6 @@ class KeyPress:
             self.wait = float(xmlnode.get("wait", 0.1))
 
     async def execute(self):
-        global the_mouse
-        global the_keyboard
-        global translation
 
         print(f"...Try key {self.window} {self.x},{self.y} '{self.key}'")
 
@@ -527,7 +540,7 @@ class Check:
         self, xmlroot=None, xmlnode=None, x=0, y=0, timeout=10.0, window="", wait=0.5
     ):
 
-        global translation, lastxy
+        global lastxy
 
         if xmlroot is not None:
             xmlnode = etree.SubElement(xmlroot, "check-color")
@@ -589,7 +602,6 @@ class Check:
         # simply run in 100 sleep increments
 
         # move the mouse, since that may change color
-        global the_mouse
 
         moved = False
 
@@ -725,7 +737,7 @@ class CheckImage:
             cursor
         """
 
-        global translation, lastxy
+        global lastxy
 
         if xmlroot is not None:
 
@@ -835,7 +847,7 @@ class CheckImage:
         # simply run in 100 sleep increments
 
         # move the mouse, since that may change color
-        global the_mouse, lastxy
+        global lastxy
 
         moved = False
 
@@ -1004,7 +1016,7 @@ class CheckWord:
             cursor
         """
 
-        global translation, lastxy
+        global lastxy
 
         if xmlroot is not None:
 
@@ -1038,7 +1050,7 @@ class CheckWord:
 
             # record last click position as center of image
             xt, yt, _, _ = self._bbox(x, y, testsize)
-            th, tw, _, _ = wbounds
+            # th, tw, _, _ = wbounds
             print(f"word shape {wbounds}")
             lastxy = (xt + (wbounds[0] + wbounds[2]) // 2, yt + (wbounds[1]+wbounds[3]) // 2)
             print(f"click {x,y}, bb {self._bbox(x, y, testsize)}, found at {lastxy}")
@@ -1115,7 +1127,7 @@ class CheckWord:
         # simply run in 100 sleep increments
 
         # move the mouse, since that may change color
-        global the_mouse, lastxy
+        global lastxy
 
         moved = False
 
@@ -1635,8 +1647,7 @@ class DuecaRunner:
                 ("git", "checkout", self.version or "master"),
                 env=envdict,
                 cwd=self.pdir,
-                stderr=subprocess.PIPE,
-                stdout=subprocess.PIPE,
+                capture_output=True,
             )
             if c1.returncode != 0:
                 raise RuntimeError(
@@ -1740,10 +1751,8 @@ class DuecaRunner:
             return
 
         # search for the receiving window
-        win = None
         for w in Window.list():
             if "focused" in w.wm_state:
-                win = w
                 break
 
         self.clicks.append((w.wm_name, x, y, x - w.x, y - w.y, button, release))
@@ -1833,7 +1842,7 @@ runner = DuecaRunner(
 )
 runner.prepare()
 
-tprep = int(round(time.time() - t0))
+tprep = round(time.time() - t0)
 print(f"Code preparation took {tprep}s")
 
 # run the different dueca processes

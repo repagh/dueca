@@ -30,6 +30,7 @@ fi
 python -c "import pynput" || pip install pynput
 python -c "import wmctrl" || pip install wmctrl
 python -c "import aggdraw" || pip install aggdraw
+python -c "import easyorc" || pip install easyocr
 
 OPTLEVEL=${OPTLEVEL:-0}
 
